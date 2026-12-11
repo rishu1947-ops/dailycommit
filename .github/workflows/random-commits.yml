@@ -1,8 +1,10 @@
+
 name: Bishwa's Random Daily Commits
 
 on:
   schedule:
-    - cron: '7,17,27,37,47,57 * * * *'
+    # 2 commits every day (IST: 11:30 AM and 11:30 PM)
+    - cron: '0 6,18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -20,7 +22,7 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Random commit
+      - name: Daily commit
         shell: bash
         run: |
           FILE="commit_number.md"
@@ -29,15 +31,7 @@ jobs:
           if [ ! -f "$FILE" ]; then
             echo "Hello, my name is bishwa shah" > "$FILE"
             echo "date: $TODAY" >> "$FILE"
-            echo "commit number: 1" >> "$FILE"
-
-            git config user.name "rishu1947-ops"
-            git config user.email "rishu1947-ops@users.noreply.github.com"
-
-            git add "$FILE"
-            git commit -m "Hello, my name is bishwa shah nice to meet you"
-            git push origin HEAD:main
-            exit 0
+            echo "commit number: 0" >> "$FILE"
           fi
 
           LAST_DATE=$(grep -oP 'date: \K.*' "$FILE" || true)
@@ -49,15 +43,8 @@ jobs:
             echo "commit number: 0" >> "$FILE"
           fi
 
-          if [ "$CURRENT_COUNT" -ge 3 ]; then
-            echo "Already made 3 commits today."
-            exit 0
-          fi
-
-          RANDOM_NUMBER=$((RANDOM % 100 + 1))
-
-          if [ "$RANDOM_NUMBER" -gt 20 ]; then
-            echo "No commit this time."
+          if [ "$CURRENT_COUNT" -ge 2 ]; then
+            echo "Already made 2 commits today."
             exit 0
           fi
 
